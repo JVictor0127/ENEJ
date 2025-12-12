@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capacitação EJCON - ENEJ Transformacional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF7; /* Warm neutral background */
+            color: #1F2937;
+        }
+
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .tab-active {
+            border-bottom: 4px solid #F97316; /* Orange-500 */
+            color: #F97316;
+            font-weight: 700;
+        }
+
+        .tab-inactive {
+            color: #6B7280;
+            border-bottom: 4px solid transparent;
+        }
+        
+        .tab-inactive:hover {
+            color: #374151;
+            border-bottom: 4px solid #E5E7EB;
+        }
+
+        .card-hover {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+    <!-- Chosen Palette: Warm Professional (Sand background, Orange Accents, Dark Gray Text) -->
+    <!-- Application Structure Plan: 
+         1. Header: Branding and Navigation Tabs (Leadership vs Finance).
+         2. Dashboard Layout: The app is split into two main modules based on the report.
+            - Module A: Leadership & Teams. Focuses on qualitative interaction. Includes a 'Leadership Styles' flip-card section, a 'Delegation Matrix' interactive game, and a 'Communication Guide'.
+            - Module B: Financial Planning. Focuses on quantitative data. Includes a 'Financial Gaps' accordion, a dynamic 'Service Profitability' chart (Bar), and a 'Pro-Labore Simulator' (Pie Chart) to demonstrate the impact of separating accounts.
+         3. Why this structure? The report clearly divides into soft skills (people) and hard skills (money). Tabs allow focused deep-diving. The interactions (games/simulators) turn dry theory into active learning.
+    -->
+    <!-- Visualization & Content Choices:
+         - Leadership Styles: Cards with reveal interaction. Goal: Inform about 3 types.
+         - Delegation Game: Interactive list sorting. Goal: Organize tasks by role.
+         - Communication Flow: Step-by-step visual guide. Goal: Change behavior (instruction method).
+         - Service Profitability: Stacked Bar Chart (Chart.js). Goal: Compare Revenue vs Cost vs Profit for Solar vs Network services (Data from Pg 28).
+         - Pro-Labore Simulator: Interactive Pie Chart (Chart.js). Goal: Inform/Change mindset about mixing personal/business funds.
+         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-orange-600 tracking-tight">EJCON</span>
+                    <span class="ml-2 text-sm text-gray-500 border-l border-gray-300 pl-2 hidden sm:block">Capacitação ENEJ 2025</span>
+                </div>
+                <nav class="flex space-x-8">
+                    <button id="nav-leadership" class="tab-active px-3 py-4 text-sm font-medium transition-colors duration-200" onclick="switchTab('leadership')">
+                        Liderança & Equipes
+                    </button>
+                    <button id="nav-finance" class="tab-inactive px-3 py-4 text-sm font-medium transition-colors duration-200" onclick="switchTab('finance')">
+                        Planejamento Financeiro
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- Intro Section -->
+        <section class="mb-10 text-center max-w-3xl mx-auto">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">
+                Consultoria Estratégica: Transformando Micro e Pequenas Empresas
+            </h1>
+            <p class="text-lg text-gray-600">
+                Explore os pilares fundamentais da capacitação da EJCON: Gestão de Pessoas eficiente e Controle Financeiro rigoroso. 
+                Interaja com os módulos abaixo para dominar as técnicas apresentadas no ENEJ Transformacional.
+            </p>
+        </section>
+
+        <!-- MODULE 1: LEADERSHIP -->
+        <div id="module-leadership" class="space-y-12 animate-fade-in">
+            
+            <!-- Intro Block -->
+            <div class="bg-orange-50 rounded-xl p-6 border-l-4 border-orange-500 shadow-sm">
+                <h2 class="text-xl font-bold text-orange-800 mb-2">📣 O Papel do Líder</h2>
+                <p class="text-gray-700">
+                    Liderança não é apenas mandar. É a capacidade de <strong>influenciar, motivar e orientar</strong>. 
+                    Nesta seção, você aprenderá a identificar seu estilo, delegar com eficiência e comunicar sem ruídos, 
+                    garantindo que sua equipe de instalação execute o serviço perfeitamente.
+                </p>
+            </div>
+
+            <!-- Styles Cards -->
+            <section>
+                <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <span class="bg-gray-200 rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">1</span>
+                    Estilos de Liderança
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Autoritária -->
+                    <div class="bg-white p-6 rounded-lg shadow border border-gray-100 card-hover cursor-pointer" onclick="toggleCard('card-aut')">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-lg font-bold text-gray-800">Autoritária</h4>
+                            <span class="text-2xl">👮</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-2">Centralizador e impositivo.</p>
+                        <div id="card-aut" class="hidden mt-4 pt-4 border-t border-gray-100 text-sm text-gray-700">
+                            Foca apenas nas tarefas, ignorando as relações. Decide tudo sozinho. Pode gerar rapidez, mas desmotiva a equipe a longo prazo.
+                        </div>
+                        <p class="text-orange-500 text-xs font-semibold mt-2">Clique para detalhes</p>
+                    </div>
+
+                    <!-- Liberal -->
+                    <div class="bg-white p-6 rounded-lg shadow border border-gray-100 card-hover cursor-pointer" onclick="toggleCard('card-lib')">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-lg font-bold text-gray-800">Liberal</h4>
+                            <span class="text-2xl">🤷</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-2">Foco total na liberdade.</p>
+                        <div id="card-lib" class="hidden mt-4 pt-4 border-t border-gray-100 text-sm text-gray-700">
+                            Deixa a equipe totalmente solta. O líder quase não interfere. Pode funcionar com equipes ultra-experientes, mas geralmente causa desorientação.
+                        </div>
+                        <p class="text-orange-500 text-xs font-semibold mt-2">Clique para detalhes</p>
+                    </div>
+
+                    <!-- Democrática -->
+                    <div class="bg-white p-6 rounded-lg shadow border-2 border-orange-100 card-hover cursor-pointer" onclick="toggleCard('card-dem')">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-lg font-bold text-orange-700">Democrática</h4>
+                            <span class="text-2xl">🤝</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-2">Equilíbrio e participação.</p>
+                        <div id="card-dem" class="hidden mt-4 pt-4 border-t border-gray-100 text-sm text-gray-700">
+                            Envolve a equipe nas decisões, mas mantém a responsabilidade. Promove engajamento e novas ideias. <strong>O modelo ideal para crescimento.</strong>
+                        </div>
+                        <p class="text-orange-500 text-xs font-semibold mt-2">Clique para detalhes</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Delegation Matrix -->
+            <section class="bg-white p-6 sm:p-8 rounded-xl shadow-md">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 flex items-center">
+                            <span class="bg-gray-200 rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">2</span>
+                            Matriz de Delegação: Quem faz o quê?
+                        </h3>
+                        <p class="text-gray-500 text-sm mt-1">Clique na categoria correta para cada tarefa de instalação solar.</p>
+                    </div>
+                    <div class="mt-4 md:mt-0 bg-gray-100 px-4 py-2 rounded-lg">
+                        <span class="text-sm font-semibold text-gray-600">Pontuação: <span id="score" class="text-orange-600 text-lg">0</span>/4</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Task Card -->
+                    <div id="game-container" class="flex flex-col items-center justify-center bg-gray-50 rounded-xl p-8 border-2 border-dashed border-gray-300 min-h-[200px]">
+                        <h4 class="text-gray-400 font-bold text-xl mb-4 uppercase tracking-wide">Tarefa Atual</h4>
+                        <p id="current-task" class="text-2xl font-bold text-gray-800 text-center mb-8">Carregando...</p>
+                        
+                        <div class="flex flex-wrap gap-3 justify-center w-full">
+                            <button onclick="checkDelegation('lider')" class="px-6 py-3 bg-red-100 hover:bg-red-200 text-red-800 font-semibold rounded-lg transition">
+                                Só o Líder 🛑
+                            </button>
+                            <button onclick="checkDelegation('ensinar')" class="px-6 py-3 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 font-semibold rounded-lg transition">
+                                Se Ensinar 🎓
+                            </button>
+                            <button onclick="checkDelegation('qualquer')" class="px-6 py-3 bg-green-100 hover:bg-green-200 text-green-800 font-semibold rounded-lg transition">
+                                Qualquer Um ✅
+                            </button>
+                        </div>
+                        <p id="game-feedback" class="mt-4 text-sm font-medium h-6"></p>
+                    </div>
+
+                    <!-- Explainer -->
+                    <div class="space-y-4 text-sm text-gray-600 bg-blue-50 p-6 rounded-lg">
+                        <h4 class="font-bold text-blue-800 text-lg mb-2">Por que delegar?</h4>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <span class="mr-2">🔹</span>
+                                <span><strong>Só o Líder:</strong> Tarefas estratégicas ou de alto risco (ex: Configurar Inversor, Aprovar Alinhamento).</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2">🔹</span>
+                                <span><strong>Se Ensinar:</strong> Tarefas técnicas repetitivas. Exige o método "Mostrar -> Fazer Junto -> Deixar Fazer" (ex: Fixar trilhos, Conexões MC4).</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2">🔹</span>
+                                <span><strong>Qualquer Um:</strong> Apoio logístico imediato. Não exige treino complexo (ex: Organizar ferramentas, Limpeza).</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Communication Guide -->
+            <section>
+                <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <span class="bg-gray-200 rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">3</span>
+                    Comunicação e Feedback
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Method Point + Path -->
+                    <div class="bg-white p-6 rounded-lg shadow border-l-4 border-green-500">
+                        <h4 class="font-bold text-gray-800 mb-3 text-lg">Método "Ponto + Caminho"</h4>
+                        <p class="text-gray-600 mb-4 text-sm">Como cobrar sem gerar conflito:</p>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-red-50 p-3 rounded opacity-75">
+                                <p class="text-xs text-red-600 font-bold uppercase mb-1">❌ Errado (Ataque)</p>
+                                <p class="text-gray-800 italic">"Você deixou o conector frouxo de novo!"</p>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded">
+                                <p class="text-xs text-green-600 font-bold uppercase mb-1">✅ Certo (Construtivo)</p>
+                                <p class="text-gray-800 italic">
+                                    <span class="font-bold text-green-700">Ponto:</span> "Esse conector ficou meio frouxo."<br>
+                                    <span class="font-bold text-green-700">Caminho:</span> "O certo é apertar até aqui. Olha como fica firme. Na próxima faz assim."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Golden Rules -->
+                    <div class="bg-gray-800 text-white p-6 rounded-lg shadow flex flex-col justify-center">
+                        <h4 class="font-bold text-orange-400 mb-4 text-lg">3 Regras de Ouro da Instrução</h4>
+                        <ul class="space-y-4">
+                            <li class="flex items-center">
+                                <span class="text-2xl mr-4">1️⃣</span>
+                                <span>Fale <strong>uma coisa</strong> por vez. Não sobrecarregue.</span>
+                            </li>
+                            <li class="flex items-center">
+                                <span class="text-2xl mr-4">2️⃣</span>
+                                <span>Confirme se <strong>entenderam</strong>. Peça para repetir.</span>
+                            </li>
+                            <li class="flex items-center">
+                                <span class="text-2xl mr-4">3️⃣</span>
+                                <span>Explique no <strong>local</strong> da instalação. Contexto é tudo.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- MODULE 2: FINANCIAL PLANNING -->
+        <div id="module-finance" class="hidden space-y-12 animate-fade-in">
+
+            <!-- Intro Block -->
+            <div class="bg-green-50 rounded-xl p-6 border-l-4 border-green-600 shadow-sm">
+                <h2 class="text-xl font-bold text-green-900 mb-2">💰 Planejamento Financeiro</h2>
+                <p class="text-gray-700">
+                    O controle financeiro é a espinha dorsal de um negócio próspero. 
+                    Muitas microempresas falham por misturar contas pessoais com as da empresa ("Caixa Único") e por não saberem qual serviço traz lucro real. 
+                    Aqui, vamos analisar os números e estruturar o crescimento.
+                </p>
+            </div>
+
+            <!-- Profitability Chart Section -->
+            <section class="bg-white p-6 rounded-xl shadow-md">
+                <div class="mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900 flex items-center">
+                        <span class="bg-gray-200 rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">1</span>
+                        Análise de Lucratividade: Onde focar?
+                    </h3>
+                    <p class="text-gray-500 mt-2">
+                        Comparativo real entre serviços de Instalação Solar vs. Serviços de Rede. 
+                        Observe a diferença brutal na margem de lucro. (Dados da pág. 28)
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                    <!-- Chart Container -->
+                    <div class="lg:col-span-2">
+                        <div class="chart-container">
+                            <canvas id="profitChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Text -->
+                    <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 h-full flex flex-col justify-center">
+                        <h4 class="font-bold text-gray-800 text-lg mb-3">Insights dos Dados</h4>
+                        <ul class="space-y-4 text-sm text-gray-600">
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">📈</span>
+                                <span>
+                                    <strong>Solar:</strong> Margem de <span class="font-bold text-green-600">40%</span>. 
+                                    Embora o custo seja alto, o retorno líquido é massivo.
+                                </span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-yellow-500 mr-2">📉</span>
+                                <span>
+                                    <strong>Rede:</strong> O lucro é alto proporcionalmente ao custo, mas o volume financeiro total é menor.
+                                </span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-blue-500 mr-2">💡</span>
+                                <span>
+                                    <strong>Estratégia:</strong> Monitorar esses dados permite focar o esforço comercial no produto "Estrela" (Solar) para escalar o negócio.
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pro-Labore Simulator -->
+            <section class="bg-white p-6 rounded-xl shadow-md border-t-4 border-orange-400">
+                <div class="flex flex-col md:flex-row justify-between mb-8">
+                    <div class="md:w-2/3 pr-4">
+                        <h3 class="text-2xl font-bold text-gray-900 flex items-center">
+                            <span class="bg-gray-200 rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">2</span>
+                            Simulador: O Poder do Pró-Labore
+                        </h3>
+                        <p class="text-gray-600 mt-2 text-sm">
+                            Um dos maiores erros é misturar contas. O dinheiro da empresa <strong>NÃO</strong> é o seu salário. 
+                            Defina um Pró-Labore fixo e veja o que sobra para reinvestir (Lucro).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <!-- Controls -->
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Receita Total do Mês (R$)</label>
+                            <input type="number" id="input-revenue" value="33000" class="w-full p-2 border border-gray-300 rounded shadow-sm focus:ring-orange-500 focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Custos Operacionais (Materiais/Equipe) (R$)</label>
+                            <input type="number" id="input-costs" value="16000" class="w-full p-2 border border-gray-300 rounded shadow-sm focus:ring-orange-500 focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Seu Pró-Labore (Salário Definido) (R$)</label>
+                            <input type="number" id="input-prolabore" value="14000" class="w-full p-2 border border-orange-300 bg-orange-50 rounded shadow-sm focus:ring-orange-500 focus:border-orange-500">
+                            <p class="text-xs text-orange-600 mt-1">Isso vai para sua conta PF todo dia 5.</p>
+                        </div>
+                        <button onclick="updateFinancialSim()" class="w-full bg-gray-800 text-white py-2 rounded hover:bg-gray-900 transition font-semibold">
+                            Calcular Saúde Financeira
+                        </button>
+
+                        <!-- Dynamic Feedback -->
+                        <div id="sim-feedback" class="p-4 rounded bg-gray-100 text-sm">
+                            Clique em "Calcular" para ver o resultado.
+                        </div>
+                    </div>
+
+                    <!-- Visualization -->
+                    <div class="flex flex-col items-center justify-center">
+                        <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">Destino do Dinheiro</h4>
+                        <div class="chart-container" style="height: 300px; max-width: 300px;">
+                            <canvas id="proLaboreChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gaps Accordion -->
+            <section>
+                <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <span class="bg-gray-200 rounded-full h-8 w-8 flex items-center justify-center mr-3 text-sm">3</span>
+                    Diagnóstico: Gaps e Soluções
+                </h3>
+                <div class="space-y-4">
+                    <!-- Item 1 -->
+                    <div class="border border-gray-200 rounded-lg bg-white overflow-hidden">
+                        <button onclick="toggleAccordion('gap1')" class="w-full flex justify-between items-center p-4 bg-gray-50 hover:bg-gray-100 transition text-left focus:outline-none">
+                            <span class="font-bold text-gray-800">🔴 Gap 1: Sem planejamento (Caixa Invisível)</span>
+                            <span class="text-2xl text-gray-400">+</span>
+                        </button>
+                        <div id="gap1" class="hidden p-4 text-gray-600 border-t border-gray-200">
+                            <p><strong>Problema:</strong> Não sabe quanto entra nem quanto sai. Opera no "achismo".</p>
+                            <p class="mt-2 text-green-700"><strong>✅ Solução:</strong> Controle de Caixa Diário. Caderno, Planilha ou App. Registrar tudo no dia que acontece.</p>
+                        </div>
+                    </div>
+
+                    <!-- Item 2 -->
+                    <div class="border border-gray-200 rounded-lg bg-white overflow-hidden">
+                        <button onclick="toggleAccordion('gap2')" class="w-full flex justify-between items-center p-4 bg-gray-50 hover:bg-gray-100 transition text-left focus:outline-none">
+                            <span class="font-bold text-gray-800">🔴 Gap 2: Mistura de Contas (Erro Fatal)</span>
+                            <span class="text-2xl text-gray-400">+</span>
+                        </button>
+                        <div id="gap2" class="hidden p-4 text-gray-600 border-t border-gray-200">
+                            <p><strong>Problema:</strong> Pagar escola do filho com conta da empresa. Perde a visão de lucro real.</p>
+                            <p class="mt-2 text-green-700"><strong>✅ Solução:</strong> Contas bancárias distintas. Definir Pró-Labore fixo. Transferir salário uma vez ao mês e usar APENAS a conta PF para gastos pessoais.</p>
+                        </div>
+                    </div>
+
+                    <!-- Item 3 -->
+                    <div class="border border-gray-200 rounded-lg bg-white overflow-hidden">
+                        <button onclick="toggleAccordion('gap3')" class="w-full flex justify-between items-center p-4 bg-gray-50 hover:bg-gray-100 transition text-left focus:outline-none">
+                            <span class="font-bold text-gray-800">🔴 Gap 3: Falta de Monitoramento de Vendas</span>
+                            <span class="text-2xl text-gray-400">+</span>
+                        </button>
+                        <div id="gap3" class="hidden p-4 text-gray-600 border-t border-gray-200">
+                            <p><strong>Problema:</strong> Vender serviços que dão prejuízo ou pouco lucro sem saber.</p>
+                            <p class="mt-2 text-green-700"><strong>✅ Solução:</strong> Registrar orçamentos, taxa de conversão e custo por serviço. Focar no produto "estrela".</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-8 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h2 class="text-xl font-bold text-orange-500 mb-2">EJCON - Empresa Júnior de Consultoria</h2>
+            <p class="text-gray-400 text-sm mb-4">Impulsionando o desenvolvimento de micro e pequenas empresas no Maranhão.</p>
+            <div class="text-xs text-gray-600">
+                Baseado na Capacitação ENEJ João Pessoa 2025 | YLS Solar e Serviços Elétricos
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State Management ---
+        const state = {
+            activeTab: 'leadership',
+            score: 0,
+            delegationTasks: [
+                { id: 1, text: "Configurar Inversor", role: "lider" },
+                { id: 2, text: "Fixar Trilhos", role: "ensinar" },
+                { id: 3, text: "Organizar Ferramentas", role: "qualquer" },
+                { id: 4, text: "Aprovar Alinhamento", role: "lider" },
+                { id: 5, text: "Conexões MC4", role: "ensinar" },
+                { id: 6, text: "Limpeza da Área", role: "qualquer" }
+            ],
+            currentTaskIndex: 0,
+            charts: {}
+        };
+
+        // --- Core Interactions ---
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            
+            // UI Updates
+            document.getElementById('nav-leadership').className = tabId === 'leadership' ? 'tab-active px-3 py-4 text-sm font-medium transition-colors duration-200' : 'tab-inactive px-3 py-4 text-sm font-medium transition-colors duration-200';
+            document.getElementById('nav-finance').className = tabId === 'finance' ? 'tab-active px-3 py-4 text-sm font-medium transition-colors duration-200' : 'tab-inactive px-3 py-4 text-sm font-medium transition-colors duration-200';
+            
+            const leadModule = document.getElementById('module-leadership');
+            const finModule = document.getElementById('module-finance');
+
+            if (tabId === 'leadership') {
+                leadModule.classList.remove('hidden');
+                finModule.classList.add('hidden');
+            } else {
+                leadModule.classList.add('hidden');
+                finModule.classList.remove('hidden');
+                // Render charts only when visible to ensure correct sizing
+                renderFinanceCharts(); 
+            }
+        }
+
+        function toggleCard(id) {
+            const content = document.getElementById(id);
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+            } else {
+                content.classList.add('hidden');
+            }
+        }
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+            } else {
+                content.classList.add('hidden');
+            }
+        }
+
+        // --- Delegation Game Logic ---
+        function loadTask() {
+            if (state.currentTaskIndex < state.delegationTasks.length) {
+                document.getElementById('current-task').innerText = state.delegationTasks[state.currentTaskIndex].text;
+                document.getElementById('game-feedback').innerText = "";
+            } else {
+                document.getElementById('game-container').innerHTML = `
+                    <div class="text-center">
+                        <p class="text-3xl mb-2">🎉</p>
+                        <h4 class="text-xl font-bold text-green-600">Parabéns!</h4>
+                        <p class="text-gray-600 mb-4">Você dominou a arte da delegação.</p>
+                        <button onclick="resetGame()" class="text-sm underline text-blue-500">Jogar Novamente</button>
+                    </div>
+                `;
+            }
+        }
+
+        function checkDelegation(selectedRole) {
+            const currentTask = state.delegationTasks[state.currentTaskIndex];
+            const feedbackEl = document.getElementById('game-feedback');
+
+            if (selectedRole === currentTask.role) {
+                state.score++;
+                state.currentTaskIndex++;
+                document.getElementById('score').innerText = state.score;
+                feedbackEl.className = "mt-4 text-sm font-bold text-green-600 h-6";
+                feedbackEl.innerText = "Correto! Próxima...";
+                setTimeout(loadTask, 800);
+            } else {
+                feedbackEl.className = "mt-4 text-sm font-bold text-red-500 h-6";
+                feedbackEl.innerText = "Tente novamente. Pense na complexidade e risco.";
+            }
+        }
+
+        function resetGame() {
+            state.score = 0;
+            state.currentTaskIndex = 0;
+            document.getElementById('score').innerText = "0";
+            // Rebuild container structure
+            document.getElementById('game-container').innerHTML = `
+                <h4 class="text-gray-400 font-bold text-xl mb-4 uppercase tracking-wide">Tarefa Atual</h4>
+                <p id="current-task" class="text-2xl font-bold text-gray-800 text-center mb-8">Carregando...</p>
+                <div class="flex flex-wrap gap-3 justify-center w-full">
+                    <button onclick="checkDelegation('lider')" class="px-6 py-3 bg-red-100 hover:bg-red-200 text-red-800 font-semibold rounded-lg transition">Só o Líder 🛑</button>
+                    <button onclick="checkDelegation('ensinar')" class="px-6 py-3 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 font-semibold rounded-lg transition">Se Ensinar 🎓</button>
+                    <button onclick="checkDelegation('qualquer')" class="px-6 py-3 bg-green-100 hover:bg-green-200 text-green-800 font-semibold rounded-lg transition">Qualquer Um ✅</button>
+                </div>
+                <p id="game-feedback" class="mt-4 text-sm font-medium h-6"></p>
+            `;
+            loadTask();
+        }
+
+        // --- Charts & Simulation Logic ---
+        function renderFinanceCharts() {
+            // Prevent double rendering
+            if (state.charts.profit) return; 
+
+            // 1. Profitability Chart
+            const ctxProfit = document.getElementById('profitChart').getContext('2d');
+            state.charts.profit = new Chart(ctxProfit, {
+                type: 'bar',
+                data: {
+                    labels: ['Instalação Solar', 'Serviços de Rede'],
+                    datasets: [
+                        {
+                            label: 'Custos',
+                            data: [15000, 1000],
+                            backgroundColor: '#EF4444', // Red-500
+                        },
+                        {
+                            label: 'Lucro',
+                            data: [10000, 7000],
+                            backgroundColor: '#10B981', // Green-500
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': R$ ' + context.raw.toLocaleString();
+                                }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Receita Total vs Custos vs Lucro (R$)'
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, beginAtZero: true }
+                    }
+                }
+            });
+
+            // 2. Pro-Labore Simulator (Initial Render)
+            updateFinancialSim();
+        }
+
+        function updateFinancialSim() {
+            const revenue = parseFloat(document.getElementById('input-revenue').value) || 0;
+            const costs = parseFloat(document.getElementById('input-costs').value) || 0;
+            const proLabore = parseFloat(document.getElementById('input-prolabore').value) || 0;
+            const feedbackEl = document.getElementById('sim-feedback');
+
+            const profit = revenue - costs - proLabore;
+
+            // Feedback Logic
+            if (profit < 0) {
+                feedbackEl.className = "p-4 rounded bg-red-100 text-red-800 text-sm font-bold border-l-4 border-red-500";
+                feedbackEl.innerHTML = `⚠️ ALERTA: Prejuízo de R$ ${Math.abs(profit).toLocaleString()}.<br>Sua empresa está sangrando. Reduza custos, aumente vendas ou diminua o Pró-Labore.`;
+            } else {
+                feedbackEl.className = "p-4 rounded bg-green-100 text-green-800 text-sm font-bold border-l-4 border-green-500";
+                feedbackEl.innerHTML = `✅ SAÚDE FINANCEIRA: Lucro de R$ ${profit.toLocaleString()}.<br>Esse dinheiro fica no caixa da empresa para reinvestimento e reserva.`;
+            }
+
+            // Update or Create Chart
+            const ctxSim = document.getElementById('proLaboreChart').getContext('2d');
+            
+            if (state.charts.sim) {
+                state.charts.sim.destroy();
+            }
+
+            // If profit is negative, we can't show it nicely on a pie chart in this specific context without complex logic, 
+            // so we visualize the deficit conceptually or clamp at 0 for the pie slice and show warning.
+            // For simplicity here, we show 0 profit slice if negative.
+            const displayProfit = profit > 0 ? profit : 0;
+
+            state.charts.sim = new Chart(ctxSim, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Custos Operacionais', 'Seu Salário (Pró-Labore)', 'Lucro da Empresa'],
+                    datasets: [{
+                        data: [costs, proLabore, displayProfit],
+                        backgroundColor: ['#6B7280', '#F97316', '#10B981'], // Gray, Orange, Green
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.raw;
+                                    const percentage = ((val / revenue) * 100).toFixed(1) + '%';
+                                    return ` R$ ${val.toLocaleString()} (${percentage})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTask();
+        });
+
+    </script>
+</body>
+</html>
